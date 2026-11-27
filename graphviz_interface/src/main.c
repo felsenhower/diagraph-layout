@@ -114,15 +114,6 @@ int layout_graph(size_t buffer_len) {
     }
     Agraph_t *g = agopen("G", input_graph.directed ? Agdirected : Agundirected, 0);
 
-    // Set global graph attributes
-    for (int i = 0; i < input_graph.attributes_len; i++) {
-        agattr_text(g,
-                    input_graph.attributes[i].for_ == 1   ? AGNODE
-                    : input_graph.attributes[i].for_ == 2 ? AGEDGE
-                                                          : AGRAPH,
-                    input_graph.attributes[i].key, input_graph.attributes[i].value);
-    }
-
     // initialize attribute table with defaults
     agattr_text(g, AGRAPH, "pad", "0");
     agattr_text(g, AGRAPH, "margin", "0");
@@ -151,6 +142,15 @@ int layout_graph(size_t buffer_len) {
     agattr_text(g, AGEDGE, "tailclip", "true");
     agattr_text(g, AGEDGE, "xlabel", "");
     agattr_text(g, AGEDGE, "weight", "1");
+
+    // Set global graph attributes (after the defaults so that they take precedence)
+    for (int i = 0; i < input_graph.attributes_len; i++) {
+        agattr_text(g,
+                    input_graph.attributes[i].for_ == 1   ? AGNODE
+                    : input_graph.attributes[i].for_ == 2 ? AGEDGE
+                                                          : AGRAPH,
+                    input_graph.attributes[i].key, input_graph.attributes[i].value);
+    }
 
     // Create nodes and edges
     for (int i = 0; i < input_graph.nodes_len; i++) {
